@@ -1,114 +1,1619 @@
+<!doctype html>
+<html lang="en">
 <head>
-	<link type="text/css" rel="stylesheet" href="https://unpkg.com/bootstrap/dist/css/bootstrap.css" />
-	<link
-										type="text/css"
-		  rel="stylesheet"
-	href="https://unpkg.com/bootstrap-vue@latest/dist/bootstrap-vue.css"
- />
-	<script src="https://unpkg.com/@babel/polyfill@latest/dist/polyfill.js"></script>
-	<script src="https://unpkg.com/vue@latest/dist/vue.js"></script>
-	<script src="https://unpkg.com/bootstrap-vue@latest/dist/bootstrap-vue.js"></script>
-	<script src="https://unpkg.com/axios/dist/axios.js"></script>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Door Lock</title>
+	<style>
+		:root {
+			color-scheme: light;
+			--bg: #f5f7fa;
+			--panel: #ffffff;
+			--panel-subtle: #eef2f7;
+			--text: #18212f;
+			--muted: #657287;
+			--line: #d8dee8;
+			--accent: #225a9f;
+			--accent-strong: #173f72;
+			--allowed: #167251;
+			--allowed-bg: #e5f5ee;
+			--denied: #a83a32;
+			--denied-bg: #fae9e7;
+			--warning: #90640f;
+			--shadow: 0 18px 50px rgba(24, 33, 47, 0.08);
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			min-width: 320px;
+			background: var(--bg);
+			color: var(--text);
+			font: 15px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+		}
+
+		button,
+		input,
+		select {
+			font: inherit;
+		}
+
+		button {
+			cursor: pointer;
+		}
+
+		button:disabled,
+		input:disabled,
+		select:disabled {
+			cursor: not-allowed;
+			opacity: 0.62;
+		}
+
+		[v-cloak] {
+			display: none;
+		}
+
+		.shell {
+			width: min(1440px, 100%);
+			margin: 0 auto;
+			padding: 24px;
+		}
+
+		.topbar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 18px;
+			margin-bottom: 22px;
+		}
+
+		.brand {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+			min-width: 0;
+		}
+
+		.brand-mark {
+			display: grid;
+			width: 42px;
+			height: 42px;
+			place-items: center;
+			border-radius: 8px;
+			background: var(--text);
+			color: #ffffff;
+			font-weight: 800;
+			letter-spacing: 0;
+		}
+
+		h1 {
+			margin: 0;
+			font-size: clamp(24px, 3vw, 34px);
+			line-height: 1.05;
+			letter-spacing: 0;
+		}
+
+		.subhead {
+			margin: 4px 0 0;
+			color: var(--muted);
+			font-size: 14px;
+		}
+
+		.toolbar {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			flex-wrap: wrap;
+			justify-content: flex-end;
+		}
+
+		.status-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			min-height: 36px;
+			padding: 7px 11px;
+			border: 1px solid var(--line);
+			border-radius: 999px;
+			background: var(--panel);
+			color: var(--muted);
+			white-space: nowrap;
+		}
+
+		.status-dot {
+			width: 9px;
+			height: 9px;
+			border-radius: 50%;
+			background: var(--warning);
+		}
+
+		.status-pill.is-online .status-dot {
+			background: var(--allowed);
+		}
+
+		.status-pill.is-error .status-dot {
+			background: var(--denied);
+		}
+
+		.door-status.is-locked .status-dot {
+			background: var(--accent);
+		}
+
+		.door-status.is-unlocked .status-dot {
+			background: var(--allowed);
+		}
+
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			min-height: 38px;
+			padding: 8px 13px;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: var(--panel);
+			color: var(--text);
+			font-weight: 650;
+			text-decoration: none;
+		}
+
+		.btn:hover {
+			border-color: #b6c2d2;
+			background: #f9fbfd;
+		}
+
+		.btn-primary {
+			border-color: var(--accent);
+			background: var(--accent);
+			color: #ffffff;
+		}
+
+		.btn-primary:hover {
+			border-color: var(--accent-strong);
+			background: var(--accent-strong);
+		}
+
+		.btn-success {
+			border-color: var(--allowed);
+			background: var(--allowed);
+			color: #ffffff;
+		}
+
+		.btn-success:hover {
+			border-color: #0f5b3f;
+			background: #0f5b3f;
+		}
+
+		.btn-danger {
+			border-color: #e2b7b2;
+			color: var(--denied);
+		}
+
+		.btn-danger:hover {
+			background: var(--denied-bg);
+		}
+
+		.manual-controls {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.door-action {
+			min-width: 112px;
+		}
+
+		.grid {
+			display: grid;
+			grid-template-columns: minmax(0, 1.45fr) minmax(380px, 0.8fr);
+			gap: 22px;
+			align-items: start;
+		}
+
+		.panel {
+			background: var(--panel);
+			border: 1px solid var(--line);
+			border-radius: 8px;
+			box-shadow: var(--shadow);
+			overflow: hidden;
+		}
+
+		.panel-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+			min-height: 62px;
+			padding: 16px 18px;
+			border-bottom: 1px solid var(--line);
+		}
+
+		.panel-title {
+			margin: 0;
+			font-size: 16px;
+			font-weight: 800;
+			letter-spacing: 0;
+		}
+
+		.panel-meta {
+			color: var(--muted);
+			font-size: 13px;
+			white-space: nowrap;
+		}
+
+		.video-wrap {
+			position: relative;
+			background: #121820;
+			aspect-ratio: 16 / 9;
+			min-height: 260px;
+		}
+
+		.video-stream {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			background: #121820;
+		}
+
+		.video-wrap.is-unavailable .video-stream {
+			opacity: 0;
+		}
+
+		.video-fallback {
+			position: absolute;
+			inset: 0;
+			display: grid;
+			place-items: center;
+			padding: 28px;
+			background: #121820;
+			color: #e7ecf3;
+			text-align: center;
+		}
+
+		.video-fallback[hidden] {
+			display: none;
+		}
+
+		.video-fallback-inner {
+			display: grid;
+			justify-items: center;
+			gap: 12px;
+			max-width: 360px;
+		}
+
+		.camera-icon {
+			width: 96px;
+			height: 96px;
+			color: #bfc8d5;
+		}
+
+		.fallback-title {
+			font-size: 18px;
+			font-weight: 800;
+		}
+
+		.fallback-copy {
+			margin: 0;
+			color: #96a2b3;
+			font-size: 14px;
+		}
+
+		.video-status {
+			position: absolute;
+			left: 16px;
+			bottom: 16px;
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 8px 10px;
+			border-radius: 999px;
+			background: rgba(18, 24, 32, 0.78);
+			color: #ffffff;
+			font-size: 13px;
+		}
+
+		.video-wrap.is-unavailable .video-status {
+			display: none;
+		}
+
+		.people-tools {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 10px;
+			padding: 14px 18px;
+			border-bottom: 1px solid var(--line);
+			background: #fbfcfe;
+		}
+
+		.merge-bar {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			flex-wrap: wrap;
+			padding: 12px 18px;
+			border-bottom: 1px solid var(--line);
+			background: #eef5ff;
+		}
+
+		.merge-bar[hidden] {
+			display: none;
+		}
+
+		.merge-count {
+			font-weight: 750;
+			color: var(--accent-strong);
+		}
+
+		.merge-target {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			color: var(--muted);
+			font-size: 13px;
+			font-weight: 650;
+		}
+
+		.merge-select {
+			min-height: 38px;
+			min-width: 180px;
+			padding: 7px 10px;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: #ffffff;
+			color: var(--text);
+		}
+
+		.search {
+			width: 100%;
+			min-height: 38px;
+			padding: 8px 11px;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: #ffffff;
+			color: var(--text);
+		}
+
+		.search:focus,
+		.name-input:focus,
+		.merge-select:focus {
+			outline: 3px solid rgba(34, 90, 159, 0.14);
+			border-color: var(--accent);
+		}
+
+		.people-list {
+			display: grid;
+			gap: 0;
+		}
+
+		.person {
+			display: grid;
+			grid-template-columns: 78px minmax(0, 1fr);
+			gap: 14px;
+			padding: 16px 18px;
+			border-bottom: 1px solid var(--line);
+		}
+
+		.person:last-child {
+			border-bottom: 0;
+		}
+
+		.person.is-selected {
+			background: #f5f9ff;
+		}
+
+		.person-image {
+			width: 78px;
+			height: 78px;
+			border-radius: 8px;
+			object-fit: cover;
+			border: 1px solid var(--line);
+			background: var(--panel-subtle);
+		}
+
+		.person-main {
+			min-width: 0;
+		}
+
+		.person-topline {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+			margin-bottom: 8px;
+		}
+
+		.person-name {
+			flex: 1 1 auto;
+			min-width: 0;
+		}
+
+		.select-person {
+			display: inline-flex;
+			align-items: center;
+			gap: 7px;
+			color: var(--muted);
+			font-size: 13px;
+			white-space: nowrap;
+		}
+
+		.select-input {
+			width: 16px;
+			height: 16px;
+			accent-color: var(--accent);
+		}
+
+		.name-input {
+			width: 100%;
+			min-height: 38px;
+			padding: 7px 10px;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: #ffffff;
+			color: var(--text);
+			font-weight: 650;
+		}
+
+		.person-id {
+			margin-top: 5px;
+			color: var(--muted);
+			font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+			font-size: 12px;
+			overflow-wrap: anywhere;
+		}
+
+		.person-actions {
+			display: flex;
+			align-items: center;
+			justify-content: flex-start;
+			gap: 12px;
+			flex-wrap: wrap;
+			margin-top: 12px;
+		}
+
+		.access {
+			display: inline-flex;
+			align-items: center;
+			gap: 9px;
+			min-width: 144px;
+			padding: 8px 10px;
+			border-radius: 999px;
+			background: var(--denied-bg);
+			color: var(--denied);
+			font-weight: 750;
+		}
+
+		.access.is-allowed {
+			background: var(--allowed-bg);
+			color: var(--allowed);
+		}
+
+		.switch {
+			position: relative;
+			display: inline-flex;
+			width: 42px;
+			height: 24px;
+			flex: 0 0 auto;
+		}
+
+		.switch input {
+			position: absolute;
+			opacity: 0;
+			width: 1px;
+			height: 1px;
+		}
+
+		.switch-track {
+			position: absolute;
+			inset: 0;
+			border-radius: 999px;
+			background: #bdc6d4;
+			transition: background 160ms ease;
+		}
+
+		.switch-track::after {
+			content: "";
+			position: absolute;
+			top: 3px;
+			left: 3px;
+			width: 18px;
+			height: 18px;
+			border-radius: 50%;
+			background: #ffffff;
+			box-shadow: 0 1px 4px rgba(24, 33, 47, 0.25);
+			transition: transform 160ms ease;
+		}
+
+		.switch input:checked + .switch-track {
+			background: var(--allowed);
+		}
+
+		.switch input:checked + .switch-track::after {
+			transform: translateX(18px);
+		}
+
+		.switch input:focus + .switch-track {
+			outline: 3px solid rgba(34, 90, 159, 0.18);
+		}
+
+		.empty {
+			padding: 34px 18px;
+			color: var(--muted);
+			text-align: center;
+		}
+
+		.notice {
+			display: none;
+			margin-bottom: 16px;
+			padding: 12px 14px;
+			border: 1px solid #e2b7b2;
+			border-radius: 8px;
+			background: var(--denied-bg);
+			color: var(--denied);
+		}
+
+		.notice.is-visible {
+			display: block;
+		}
+
+		body.is-modal-open {
+			overflow: hidden;
+		}
+
+		.modal-backdrop {
+			position: fixed;
+			inset: 0;
+			z-index: 20;
+			display: grid;
+			place-items: center;
+			padding: 20px;
+			background: rgba(18, 24, 32, 0.56);
+		}
+
+		.modal-backdrop[hidden] {
+			display: none;
+		}
+
+		.modal {
+			width: min(560px, 100%);
+			overflow: hidden;
+			border: 1px solid var(--line);
+			border-radius: 8px;
+			background: var(--panel);
+			box-shadow: 0 28px 80px rgba(18, 24, 32, 0.28);
+		}
+
+		.modal-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			padding: 16px 18px;
+			border-bottom: 1px solid var(--line);
+		}
+
+		.modal-title {
+			margin: 0;
+			font-size: 18px;
+			font-weight: 800;
+			letter-spacing: 0;
+		}
+
+		.modal-close {
+			display: inline-grid;
+			width: 34px;
+			height: 34px;
+			place-items: center;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: #ffffff;
+			color: var(--muted);
+			font-weight: 800;
+		}
+
+		.modal-close:hover {
+			border-color: #b6c2d2;
+			color: var(--text);
+		}
+
+		.modal-body {
+			display: grid;
+			gap: 14px;
+			padding: 18px;
+		}
+
+		.modal-copy {
+			margin: 0;
+			color: var(--muted);
+		}
+
+		.merge-summary {
+			display: grid;
+			gap: 8px;
+		}
+
+		.summary-label {
+			color: var(--muted);
+			font-size: 12px;
+			font-weight: 800;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+		}
+
+		.summary-person,
+		.summary-item {
+			padding: 9px 10px;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: #fbfcfe;
+			font-weight: 700;
+			overflow-wrap: anywhere;
+		}
+
+		.summary-list {
+			display: grid;
+			gap: 6px;
+			max-height: 240px;
+			margin: 0;
+			padding: 0;
+			overflow: auto;
+			list-style: none;
+		}
+
+		.source-choice {
+			display: grid;
+			grid-template-columns: auto 44px minmax(0, 1fr);
+			gap: 10px;
+			align-items: center;
+			cursor: pointer;
+		}
+
+		.source-choice input {
+			width: 17px;
+			height: 17px;
+			accent-color: var(--accent);
+		}
+
+		.source-choice-image {
+			width: 44px;
+			height: 44px;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: var(--panel-subtle);
+			object-fit: cover;
+		}
+
+		.source-choice-main {
+			display: grid;
+			gap: 2px;
+			min-width: 0;
+		}
+
+		.source-choice-name {
+			overflow-wrap: anywhere;
+		}
+
+		.source-choice-id {
+			color: var(--muted);
+			font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+			font-size: 12px;
+			font-weight: 500;
+			overflow-wrap: anywhere;
+		}
+
+		.modal-error {
+			padding: 10px 11px;
+			border: 1px solid #e2b7b2;
+			border-radius: 7px;
+			background: var(--denied-bg);
+			color: var(--denied);
+		}
+
+		.modal-error[hidden] {
+			display: none;
+		}
+
+		.modal-actions {
+			display: flex;
+			justify-content: flex-end;
+			gap: 10px;
+			padding: 14px 18px 18px;
+			border-top: 1px solid var(--line);
+			background: #fbfcfe;
+		}
+
+		.mode-notice {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin-bottom: 16px;
+			padding: 12px 14px;
+			border: 1px solid #d7c184;
+			border-radius: 8px;
+			background: #fff8e1;
+			color: #6f5513;
+		}
+
+		.mode-notice[hidden] {
+			display: none;
+		}
+
+		.mode-dot {
+			width: 10px;
+			height: 10px;
+			border-radius: 50%;
+			background: #b8870b;
+			flex: 0 0 auto;
+		}
+
+		.mode-text {
+			min-width: 0;
+			font-weight: 650;
+		}
+
+		@media (max-width: 960px) {
+			.shell {
+				padding: 16px;
+			}
+
+			.topbar {
+				align-items: flex-start;
+				flex-direction: column;
+			}
+
+			.toolbar {
+				width: 100%;
+				justify-content: flex-start;
+			}
+
+			.manual-controls {
+				width: 100%;
+			}
+
+			.manual-controls .btn {
+				flex: 1 1 0;
+			}
+
+			.grid {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		@media (max-width: 560px) {
+			.shell {
+				padding: 12px;
+			}
+
+			.brand-mark {
+				width: 38px;
+				height: 38px;
+			}
+
+			.people-tools {
+				grid-template-columns: 1fr;
+			}
+
+			.merge-bar,
+			.merge-target {
+				align-items: stretch;
+				flex-direction: column;
+			}
+
+			.merge-select {
+				width: 100%;
+			}
+
+			.person {
+				grid-template-columns: 64px minmax(0, 1fr);
+				padding: 14px;
+			}
+
+			.person-image {
+				width: 64px;
+				height: 64px;
+			}
+
+			.person-topline,
+			.person-actions {
+				align-items: flex-start;
+				flex-direction: column;
+			}
+
+			.access {
+				width: 100%;
+				justify-content: space-between;
+			}
+
+			.modal-actions {
+				flex-direction: column-reverse;
+			}
+
+			.btn {
+				width: 100%;
+			}
+		}
+	</style>
 </head>
-<style>
-.main{
-	border: 1px solid red;
-	border-radius: 3px;
-}
-.side{
-	border: 1px solid blue;
-	border-radius: 3px;
-}
-.personcard{
-	border: 1px solid black;
-	border-radius: 3px;
-	padding: 10px;
-	margin: 3px;
-}
-.personimage{
-	width: 150px;
-	height: 150px;
-}
-</style>
 <body>
-	<!-- Our application root element -->
-	<div id="app">
-		<b-container class="">
-			<b-row>
-				<b-col cols="7" class='main'>
-					<b-img src='/mainview'></b-img>
-				</b-col>
-				<b-col cols="5" class='side'>
-					<b-row align-h='center'>
-						<b-button align-h='center' @click='merge()'>
-							Merge all common names
-						</b-button>
-					</b-row>
-					<b-row align-h='center' v-for='person in people' :key='person.uid'>
-						<b-container class='personcard'>
-							<b-row>
-								<b-col>
-									<b-img thumbnail :src="`${'/image/' + person.uid}`" class='personimage'> </b-img>
-								</b-col>
-								<b-col>
-									<b-form inline>
-										<b-input v-model='person.name'  placeholder='Set a friendly name here' class='mb-2 mr-sm-2 mb-sm-0'></b-input>
-										<b-button size='sm' @click='send_delete(person.uid)'> Delete </b-button>
-									</b-form>
-									<em> {{ person.uid }} </em>
-									<b-form-checkbox switch v-model='person.allowed' name='checked-allowed' @change='chmod(person)'>
-										Allowed Access
-									</b-form-checkbox>
-								</b-col>
-							</b-row>
-						</b-container>
-					</b-card>
-				</b-row>
-			</b-col>
-		</b-row>
-		</b-container>
+	<div id="app" v-cloak>
+		<div class="shell">
+			<header class="topbar">
+				<div class="brand">
+					<div class="brand-mark">DL</div>
+					<div>
+						<h1>Door Lock</h1>
+						<p class="subhead">Camera access control</p>
+					</div>
+				</div>
+				<div class="toolbar">
+					<div class="status-pill" :class="serviceStatusClass" aria-live="polite">
+						<span class="status-dot"></span>
+						<span>{{ serviceText }}</span>
+					</div>
+					<div class="status-pill" :class="cameraWorkerStatusClass" aria-live="polite">
+						<span class="status-dot"></span>
+						<span>{{ cameraWorkerStatusText }}</span>
+					</div>
+					<div class="status-pill door-status" :class="doorStatusClass" aria-live="polite">
+						<span class="status-dot"></span>
+						<span>{{ doorStatusText }}</span>
+					</div>
+					<div class="manual-controls" aria-label="Manual door controls">
+						<button
+							class="btn door-action"
+							:class="doorButtonClass"
+							type="button"
+							:disabled="doorBusy || (doorState && doorState.state === 'error')"
+							@click="manualDoorAction(doorAction)"
+						>{{ doorButtonText }}</button>
+					</div>
+					<button class="btn btn-primary" type="button" :disabled="loading" @click="loadPeople()">
+						{{ loading ? 'Refreshing...' : 'Refresh' }}
+					</button>
+				</div>
+			</header>
+
+			<div class="notice" :class="{ 'is-visible': notice }" role="alert">{{ notice }}</div>
+			<div class="mode-notice" v-if="mockMode">
+				<span class="mode-dot"></span>
+				<span class="mode-text">Mock camera mode is active. The live view is simulated and access decisions are not using physical camera input.</span>
+			</div>
+
+			<main class="grid">
+				<section class="panel" aria-labelledby="cameraTitle">
+					<div class="panel-header">
+						<h2 id="cameraTitle" class="panel-title">Live Camera</h2>
+						<span class="panel-meta">{{ cameraPanelMeta }}</span>
+					</div>
+					<div class="video-wrap" :class="{ 'is-unavailable': cameraFeedUnavailable }">
+						<img class="video-stream" src="/mainview" alt="Live camera stream" @load="handleMainViewLoad" @error="handleMainViewError">
+						<div class="video-fallback" v-show="cameraFeedUnavailable">
+							<div class="video-fallback-inner">
+								<svg class="camera-icon" viewBox="0 0 96 96" role="img" aria-label="Camera unavailable">
+									<rect x="14" y="28" width="50" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="6"></rect>
+									<path d="M64 40l18-12v40L64 56z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="6"></path>
+									<path d="M18 78L78 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="6"></path>
+								</svg>
+								<div class="fallback-title">{{ cameraFallbackTitle }}</div>
+								<p class="fallback-copy">{{ cameraFallbackCopy }}</p>
+							</div>
+						</div>
+						<div class="video-status">{{ cameraStatusText }}</div>
+					</div>
+				</section>
+
+				<section class="panel" aria-labelledby="peopleTitle">
+					<div class="panel-header">
+						<h2 id="peopleTitle" class="panel-title">People</h2>
+						<span class="panel-meta">{{ peopleCountLabel }}</span>
+					</div>
+					<div class="people-tools">
+						<input class="search" type="search" placeholder="Search people" autocomplete="off" v-model="filter">
+						<button class="btn" type="button" :disabled="!filter" @click="filter = ''">Clear</button>
+					</div>
+					<div class="merge-bar" v-show="selectedPeople.length >= 2">
+						<span class="merge-count">{{ selectedCountLabel }}</span>
+						<label class="merge-target">
+							<span>Merge into</span>
+							<select class="merge-select" v-model="mergeTarget" :disabled="merging">
+								<option v-for="person in selectedPeople" :key="person.uid" :value="person.uid">
+									{{ displayName(person) }}
+								</option>
+							</select>
+						</label>
+						<button class="btn btn-primary" type="button" :disabled="merging || selectedPeople.length < 2" @click="openMergeModal">
+							Merge
+						</button>
+						<button class="btn" type="button" :disabled="merging" @click="clearSelection">Clear selection</button>
+					</div>
+					<div class="people-list" aria-live="polite">
+						<div v-if="!filteredPeople.length" class="empty">
+							{{ people.length ? 'No matching people' : 'No people enrolled' }}
+						</div>
+						<article
+							v-for="person in filteredPeople"
+							:key="person.uid"
+							class="person"
+							:class="{ 'is-selected': isSelected(person.uid) }"
+							:data-uid="person.uid"
+						>
+							<img class="person-image" :src="personImageUrl(person.uid)" :alt="displayName(person)">
+							<div class="person-main">
+								<div class="person-topline">
+									<label class="select-person">
+										<input
+											class="select-input"
+											type="checkbox"
+											:checked="isSelected(person.uid)"
+											@change="setSelected(person.uid, $event.target.checked)"
+										>
+										<span>Select</span>
+									</label>
+									<div class="person-name">
+										<input
+											class="name-input"
+											type="text"
+											autocomplete="off"
+											:value="displayName(person)"
+											@keydown.enter="$event.target.blur()"
+											@keydown.esc="resetNameInput($event, person)"
+											@blur="saveName(person.uid, $event.target.value.trim(), displayName(person))"
+										>
+										<div class="person-id">{{ sampleLabel(person) }}</div>
+									</div>
+								</div>
+								<div class="person-actions">
+									<label class="access" :class="{ 'is-allowed': Boolean(person.allowed) }">
+										<span class="access-label">{{ person.allowed ? 'Allowed' : 'Denied' }}</span>
+										<span class="switch">
+											<input
+												class="access-input"
+												type="checkbox"
+												:checked="Boolean(person.allowed)"
+												@change="toggleAccess(person.uid, $event.target)"
+											>
+											<span class="switch-track"></span>
+										</span>
+									</label>
+									<button
+										class="btn sample-button"
+										type="button"
+										:disabled="samplingUid === person.uid"
+										@click="captureSample(person.uid, displayName(person))"
+									>{{ samplingUid === person.uid ? 'Capturing...' : 'Add sample' }}</button>
+									<button class="btn btn-danger delete-button" type="button" @click="openDeleteModal(person)">Delete</button>
+								</div>
+							</div>
+						</article>
+					</div>
+				</section>
+			</main>
+		</div>
+
+		<div class="modal-backdrop" v-if="mergeModalOpen" @click.self="closeMergeModal">
+			<section class="modal" role="dialog" aria-modal="true" aria-labelledby="mergeModalTitle" aria-describedby="mergeModalCopy">
+				<div class="modal-header">
+					<h2 id="mergeModalTitle" class="modal-title">Merge people</h2>
+					<button class="modal-close" type="button" aria-label="Close merge confirmation" :disabled="merging" @click="closeMergeModal">X</button>
+				</div>
+				<div class="modal-body">
+					<p id="mergeModalCopy" class="modal-copy">{{ mergeModalCopy }}</p>
+					<div class="merge-summary">
+						<div class="summary-label">Keep</div>
+						<div class="summary-person">{{ displayName(pendingMergeTargetPerson) }}</div>
+						<div class="summary-label">Merge in</div>
+						<ul class="summary-list">
+							<li v-for="person in pendingMergeSourcePeople" :key="person.uid" class="summary-item">
+								<label class="source-choice">
+									<input
+										class="source-choice-input"
+										type="checkbox"
+										:value="person.uid"
+										v-model="pendingMergeSourceIds"
+										:disabled="merging"
+									>
+									<img class="source-choice-image" :src="personImageUrl(person.uid)" :alt="displayName(person)" loading="lazy">
+									<span class="source-choice-main">
+										<span class="source-choice-name">{{ displayName(person) }}</span>
+										<span class="source-choice-id">{{ person.uid }}</span>
+									</span>
+								</label>
+							</li>
+						</ul>
+					</div>
+					<div v-if="mergeError" class="modal-error" role="alert">{{ mergeError }}</div>
+				</div>
+				<div class="modal-actions">
+					<button class="btn" type="button" :disabled="merging" @click="closeMergeModal">Cancel</button>
+					<button
+						ref="confirmMergeButton"
+						class="btn btn-primary"
+						type="button"
+						:disabled="merging || pendingMergeSourceIds.length < 1"
+						@click="mergeSelectedPeople"
+					>{{ merging ? 'Merging...' : 'Merge people' }}</button>
+				</div>
+			</section>
+		</div>
+
+		<div class="modal-backdrop" v-if="deleteModalOpen" @click.self="closeDeleteModal">
+			<section class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" aria-describedby="deleteModalCopy">
+				<div class="modal-header">
+					<h2 id="deleteModalTitle" class="modal-title">Delete person</h2>
+					<button class="modal-close" type="button" aria-label="Close delete confirmation" :disabled="deleting" @click="closeDeleteModal">X</button>
+				</div>
+				<div class="modal-body">
+					<p id="deleteModalCopy" class="modal-copy">This removes the saved face image, embedding, access setting, and display name for this person.</p>
+					<div class="merge-summary">
+						<div class="summary-label">Delete</div>
+						<div class="summary-person">{{ pendingDelete ? pendingDelete.name : '' }}</div>
+					</div>
+					<div v-if="deleteError" class="modal-error" role="alert">{{ deleteError }}</div>
+				</div>
+				<div class="modal-actions">
+					<button class="btn" type="button" :disabled="deleting" @click="closeDeleteModal">Cancel</button>
+					<button
+						ref="confirmDeleteButton"
+						class="btn btn-danger"
+						type="button"
+						:disabled="deleting"
+						@click="deletePerson"
+					>{{ deleting ? 'Deleting...' : 'Delete person' }}</button>
+				</div>
+			</section>
+		</div>
 	</div>
 
-	<!-- Start running your app -->
+	<script src="/vue.global.prod.js"></script>
 	<script>
-window.app = new Vue({
-	el: '#app',
-	data (){ return {
-		people: [], 
-	}},
-
-	methods: {
-		chmod(person){
-			axios.post('/access',{
-				'uid' : person.uid,
-			}).then(response =>{
-				console.log(response);
-				this.populate();
-			}).catch(error=>{
-				console.log(error);
-			});
-		},
-
-		send_delete(uid){
-			axios.post('/delete',[uid]).then(response =>{
-				console.log(response);
-				this.populate();
-			}).catch(error=>{
-				console.log(error);
-			});
-		},
-
-		populate(){
-			axios.get('/names').then(response =>{
-				this.people = response.data;
-			}).catch(error =>{
-				console.log(error);
-			});
+		if (!window.Vue) {
+			throw new Error('Vue runtime failed to load from /vue.global.prod.js');
 		}
-	},
-	mounted(){
-		this.populate();
-	}
-})
+
+		const { createApp } = Vue;
+
+		createApp({
+			data() {
+				return {
+					people: [],
+					filter: '',
+					loading: false,
+					merging: false,
+					deleting: false,
+					doorBusy: false,
+					doorState: null,
+					mockMode: false,
+					feedAvailable: true,
+					cameraThreadAlive: null,
+					cameraBackend: '',
+					cameraDevice: '',
+					streamFps: null,
+					recognitionFps: null,
+					selectedOrder: [],
+					mergeTarget: '',
+					mergeModalOpen: false,
+					pendingMergeTarget: '',
+					pendingMergeSourceIds: [],
+					mergeError: '',
+					deleteModalOpen: false,
+					pendingDelete: null,
+					deleteError: '',
+					samplingUid: '',
+					serviceKind: 'checking',
+					serviceText: 'Checking service',
+					notice: '',
+					cameraStatus: 'Stream loading',
+					statusTimer: null,
+					peopleTimer: null,
+					lastFocusedElement: null,
+				};
+			},
+			computed: {
+				serviceStatusClass() {
+					return {
+						'is-online': this.serviceKind === 'online',
+						'is-error': this.serviceKind === 'error',
+					};
+				},
+				cameraWorkerStatusClass() {
+					return {
+						'is-online': this.cameraThreadAlive === true,
+						'is-error': this.cameraThreadAlive === false,
+					};
+				},
+				cameraWorkerStatusText() {
+					if (this.cameraThreadAlive === true) {
+						return 'Camera worker running';
+					}
+					if (this.cameraThreadAlive === false) {
+						return 'Camera worker stopped';
+					}
+					return 'Camera worker unknown';
+				},
+				cameraFeedUnavailable() {
+					return !this.feedAvailable || this.cameraThreadAlive === false;
+				},
+				cameraStatusText() {
+					if (this.cameraThreadAlive === false) {
+						return 'Camera worker stopped';
+					}
+					return this.cameraStatus;
+				},
+				cameraFallbackTitle() {
+					return this.cameraThreadAlive === false ? 'Camera worker stopped' : 'Camera feed unavailable';
+				},
+				cameraFallbackCopy() {
+					if (this.cameraThreadAlive === false) {
+						return 'The web service is running, but the camera and recognition worker is not active.';
+					}
+					return 'The service is running, but the browser is not receiving a video stream.';
+				},
+				cameraPanelMeta() {
+					const parts = [];
+					if (this.cameraBackend) {
+						parts.push(this.cameraBackend);
+					}
+					if (Number(this.streamFps) > 0) {
+						parts.push(`stream ${this.formatFps(this.streamFps)} fps`);
+					}
+					if (Number(this.recognitionFps) > 0) {
+						parts.push(`recognition ${this.formatFps(this.recognitionFps)} fps`);
+					}
+					return parts.length ? parts.join(' · ') : 'MJPEG stream';
+				},
+				doorStatusClass() {
+					const state = this.doorState && this.doorState.state;
+					return {
+						'is-locked': state === 'locked',
+						'is-unlocked': state === 'unlocked',
+						'is-error': state === 'error',
+					};
+				},
+				doorStatusText() {
+					const door = this.doorState;
+					if (!door) {
+						return 'Lock state unknown';
+					}
+					if (door.state === 'unlocked') {
+						const remaining = Math.ceil(Number(door.remainingSeconds || 0));
+						return remaining > 0 ? `Unlocked (${remaining}s)` : 'Unlocked';
+					}
+					if (door.state === 'locked') {
+						return 'Locked';
+					}
+					if (door.state === 'error') {
+						return 'Lock state error';
+					}
+					return 'Lock state unknown';
+				},
+				doorAction() {
+					return this.doorState && this.doorState.state === 'unlocked' ? 'lock' : 'unlock';
+				},
+				doorButtonText() {
+					if (this.doorBusy) {
+						return this.doorAction === 'unlock' ? 'Unlocking...' : 'Locking...';
+					}
+					return this.doorAction === 'unlock' ? 'Unlock' : 'Lock now';
+				},
+				doorButtonClass() {
+					return {
+						'btn-success': this.doorAction === 'unlock',
+						'btn-danger': this.doorAction === 'lock',
+					};
+				},
+				peopleById() {
+					return new Map(this.people.map((person) => [person.uid, person]));
+				},
+				selectedIdSet() {
+					return new Set(this.selectedOrder);
+				},
+				selectedPeople() {
+					return this.selectedOrder
+						.map((uid) => this.peopleById.get(uid))
+						.filter(Boolean);
+				},
+				filteredPeople() {
+					const filter = this.filter.trim().toLowerCase();
+					if (!filter) {
+						return this.people;
+					}
+					return this.people.filter((person) => {
+						return [
+							person.uid,
+							person.name,
+							person.friendly,
+							person.allowed ? 'allowed' : 'denied',
+						].some((value) => String(value || '').toLowerCase().includes(filter));
+					});
+				},
+				peopleCountLabel() {
+					return `${this.people.length} ${this.people.length === 1 ? 'user' : 'users'}`;
+				},
+				selectedCountLabel() {
+					return `${this.selectedPeople.length} selected`;
+				},
+				pendingMergeTargetPerson() {
+					return this.peopleById.get(this.pendingMergeTarget) || null;
+				},
+				pendingMergeSourcePeople() {
+					return this.selectedPeople.filter((person) => person.uid !== this.pendingMergeTarget);
+				},
+				mergeModalCopy() {
+					const targetName = this.displayName(this.pendingMergeTargetPerson);
+					const count = this.pendingMergeSourceIds.length;
+					const label = count === 1 ? 'person' : 'people';
+					if (!count) {
+						return `Choose at least one source profile to merge into ${targetName}.`;
+					}
+					return `Merge ${count} selected ${label} into ${targetName}. The selected target identity will be kept.`;
+				},
+			},
+			methods: {
+				setServiceStatus(kind, text) {
+					this.serviceKind = kind;
+					this.serviceText = text;
+				},
+				displayName(person) {
+					if (!person) {
+						return '';
+					}
+					return person.name || person.friendly || person.uid;
+				},
+				personImageUrl(uid) {
+					return `/image/${encodeURIComponent(uid)}`;
+				},
+				formatFps(value) {
+					const number = Number(value);
+					if (!Number.isFinite(number)) {
+						return '';
+					}
+					return Number.isInteger(number) ? String(number) : number.toFixed(1);
+				},
+				sampleLabel(person) {
+					const sampleCount = Number(person.samples || 1);
+					return `${person.uid} · ${sampleCount} ${sampleCount === 1 ? 'sample' : 'samples'}`;
+				},
+				isSelected(uid) {
+					return this.selectedIdSet.has(uid);
+				},
+				setSelected(uid, checked) {
+					if (checked && !this.selectedOrder.includes(uid)) {
+						this.selectedOrder.push(uid);
+					}
+					if (!checked) {
+						this.selectedOrder = this.selectedOrder.filter((selectedUid) => selectedUid !== uid);
+					}
+					this.syncMergeTarget();
+				},
+				pruneSelection() {
+					const knownIds = new Set(this.people.map((person) => person.uid));
+					this.selectedOrder = this.selectedOrder.filter((uid) => knownIds.has(uid));
+					this.syncMergeTarget();
+				},
+				syncMergeTarget() {
+					if (this.selectedOrder.length < 2) {
+						this.mergeTarget = '';
+						return;
+					}
+					if (!this.selectedOrder.includes(this.mergeTarget)) {
+						this.mergeTarget = this.selectedOrder[0];
+					}
+				},
+				clearSelection() {
+					this.selectedOrder = [];
+					this.mergeTarget = '';
+				},
+				resetNameInput(event, person) {
+					event.target.value = this.displayName(person);
+					event.target.blur();
+				},
+				updateBodyModalClass() {
+					document.body.classList.toggle('is-modal-open', this.mergeModalOpen || this.deleteModalOpen);
+				},
+				openMergeModal() {
+					this.syncMergeTarget();
+					if (this.selectedPeople.length < 2) {
+						return;
+					}
+					const target = this.mergeTarget || this.selectedPeople[0].uid;
+					this.pendingMergeTarget = target;
+					this.pendingMergeSourceIds = this.selectedPeople
+						.filter((person) => person.uid !== target)
+						.map((person) => person.uid);
+					this.mergeError = '';
+					this.lastFocusedElement = document.activeElement;
+					this.mergeModalOpen = true;
+					this.updateBodyModalClass();
+					this.$nextTick(() => {
+						if (this.$refs.confirmMergeButton) {
+							this.$refs.confirmMergeButton.focus();
+						}
+					});
+				},
+				closeMergeModal(force = false) {
+					if (this.merging && !force) {
+						return;
+					}
+					this.mergeModalOpen = false;
+					this.pendingMergeTarget = '';
+					this.pendingMergeSourceIds = [];
+					this.mergeError = '';
+					this.updateBodyModalClass();
+					this.restoreFocus();
+				},
+				openDeleteModal(person) {
+					this.pendingDelete = { uid: person.uid, name: this.displayName(person) };
+					this.deleteError = '';
+					this.lastFocusedElement = document.activeElement;
+					this.deleteModalOpen = true;
+					this.updateBodyModalClass();
+					this.$nextTick(() => {
+						if (this.$refs.confirmDeleteButton) {
+							this.$refs.confirmDeleteButton.focus();
+						}
+					});
+				},
+				closeDeleteModal(force = false) {
+					if (this.deleting && !force) {
+						return;
+					}
+					this.deleteModalOpen = false;
+					this.pendingDelete = null;
+					this.deleteError = '';
+					this.updateBodyModalClass();
+					this.restoreFocus();
+				},
+				restoreFocus() {
+					this.$nextTick(() => {
+						if (this.lastFocusedElement && typeof this.lastFocusedElement.focus === 'function') {
+							this.lastFocusedElement.focus();
+						}
+						this.lastFocusedElement = null;
+					});
+				},
+				async requestJson(url, options = {}) {
+					const response = await fetch(url, {
+						headers: {
+							'Content-Type': 'application/json',
+						},
+						...options,
+					});
+
+					const contentType = response.headers.get('content-type') || '';
+					let payload;
+					if (contentType.includes('application/json')) {
+						payload = await response.json();
+					} else {
+						payload = await response.text();
+					}
+
+					if (!response.ok) {
+						const errorText = payload && typeof payload === 'object'
+							? payload.error || payload.message
+							: payload;
+						throw new Error(errorText || `${response.status} ${response.statusText}`);
+					}
+					return payload;
+				},
+				async loadPeople(options = {}) {
+					if (this.loading) {
+						return;
+					}
+					const preserveScroll = options.preserveScroll !== false && this.people.length > 0;
+					const scrollY = window.scrollY;
+
+					this.loading = true;
+					this.setServiceStatus('checking', 'Refreshing');
+					try {
+						const people = await this.requestJson('/names');
+						this.people = Array.isArray(people) ? people : [];
+						this.pruneSelection();
+						this.notice = '';
+						this.setServiceStatus('online', 'Online');
+						if (preserveScroll) {
+							this.$nextTick(() => window.scrollTo(0, scrollY));
+						}
+					} catch (error) {
+						this.notice = `Could not load people: ${error.message}`;
+						this.setServiceStatus('error', 'Service error');
+					} finally {
+						this.loading = false;
+					}
+				},
+				async loadStatus() {
+					try {
+						const status = await this.requestJson('/status');
+						this.mockMode = Boolean(status.mockMode);
+						this.doorState = status.door || null;
+						this.cameraThreadAlive = typeof status.cameraThreadAlive === 'boolean'
+							? status.cameraThreadAlive
+							: null;
+						this.cameraBackend = status.cameraBackend || '';
+						this.cameraDevice = status.cameraDevice || '';
+						this.streamFps = Number(status.streamFps || 0);
+						this.recognitionFps = Number(status.recognitionFps || 0);
+						if (this.cameraThreadAlive === false) {
+							this.feedAvailable = false;
+							this.cameraStatus = 'Camera worker stopped';
+							return;
+						}
+						if (this.mockMode && this.feedAvailable) {
+							this.cameraStatus = 'Mock stream active';
+						}
+					} catch (error) {
+						this.mockMode = false;
+						this.doorState = null;
+						this.cameraThreadAlive = null;
+						this.cameraBackend = '';
+						this.cameraDevice = '';
+						this.streamFps = null;
+						this.recognitionFps = null;
+					}
+				},
+				async manualDoorAction(action) {
+					if (this.doorBusy) {
+						return;
+					}
+					this.doorBusy = true;
+					try {
+						const result = await this.requestJson('/door', {
+							method: 'POST',
+							body: JSON.stringify({ action }),
+						});
+						if (!result.ok) {
+							throw new Error(result.error || 'door control failed');
+						}
+						this.doorState = result.door || null;
+						this.notice = '';
+						this.setServiceStatus('online', action === 'unlock' ? 'Unlock triggered' : 'Lock triggered');
+					} catch (error) {
+						this.notice = `Could not ${action} door: ${error.message}`;
+						this.setServiceStatus('error', 'Door control error');
+					} finally {
+						this.doorBusy = false;
+					}
+				},
+				async captureSample(uid, name) {
+					this.samplingUid = uid;
+					try {
+						const result = await this.requestJson('/sample', {
+							method: 'POST',
+							body: JSON.stringify({ uid }),
+						});
+						if (!result.ok) {
+							throw new Error(result.error || 'sample capture failed');
+						}
+						this.notice = '';
+						this.setServiceStatus('online', `Sample added for ${name}`);
+						await this.loadPeople();
+					} catch (error) {
+						this.notice = `Could not add sample for ${name}: ${error.message}`;
+					} finally {
+						this.samplingUid = '';
+					}
+				},
+				async toggleAccess(uid, checkbox) {
+					checkbox.disabled = true;
+					try {
+						await this.requestJson('/access', {
+							method: 'POST',
+							body: JSON.stringify({ uid }),
+						});
+						await this.loadPeople();
+					} catch (error) {
+						this.notice = `Could not update access: ${error.message}`;
+						checkbox.checked = !checkbox.checked;
+					} finally {
+						checkbox.disabled = false;
+					}
+				},
+				async saveName(uid, name, previousName) {
+					if (name === previousName) {
+						return;
+					}
+					try {
+						await this.requestJson('/set', {
+							method: 'POST',
+							body: JSON.stringify({ uid, name }),
+						});
+						await this.loadPeople();
+					} catch (error) {
+						this.notice = `Could not save name: ${error.message}`;
+						await this.loadPeople();
+					}
+				},
+				async deletePerson() {
+					if (!this.pendingDelete) {
+						return;
+					}
+					const { uid } = this.pendingDelete;
+					this.deleting = true;
+					this.deleteError = '';
+					try {
+						await this.requestJson('/delete', {
+							method: 'POST',
+							body: JSON.stringify([uid]),
+						});
+						this.selectedOrder = this.selectedOrder.filter((selectedUid) => selectedUid !== uid);
+						if (this.mergeTarget === uid) {
+							this.mergeTarget = '';
+						}
+						this.closeDeleteModal(true);
+						await this.loadPeople();
+					} catch (error) {
+						this.deleteError = `Could not delete person: ${error.message}`;
+					} finally {
+						this.deleting = false;
+					}
+				},
+				async mergeSelectedPeople() {
+					const target = this.pendingMergeTarget;
+					const sources = [...this.pendingMergeSourceIds];
+					if (!target || !sources.length) {
+						return;
+					}
+					this.merging = true;
+					this.mergeError = '';
+					try {
+						const result = await this.requestJson('/merge', {
+							method: 'POST',
+							body: JSON.stringify({ target, sources }),
+						});
+						if (!result.ok) {
+							throw new Error(result.error || 'merge failed');
+						}
+						this.selectedOrder = [];
+						this.mergeTarget = '';
+						this.notice = '';
+						this.closeMergeModal(true);
+						await this.loadPeople();
+					} catch (error) {
+						this.mergeError = `Could not merge people: ${error.message}`;
+					} finally {
+						this.merging = false;
+					}
+				},
+				handleMainViewLoad() {
+					if (this.cameraThreadAlive === false) {
+						this.feedAvailable = false;
+						this.cameraStatus = 'Camera worker stopped';
+						return;
+					}
+					this.feedAvailable = true;
+					this.cameraStatus = this.mockMode ? 'Mock stream active' : 'Stream connected';
+				},
+				handleMainViewError() {
+					this.feedAvailable = false;
+					this.cameraStatus = '';
+				},
+				handleKeydown(event) {
+					if (event.key !== 'Escape') {
+						return;
+					}
+					if (this.mergeModalOpen) {
+						this.closeMergeModal();
+					} else if (this.deleteModalOpen) {
+						this.closeDeleteModal();
+					}
+				},
+			},
+			mounted() {
+				this.loadStatus();
+				this.loadPeople({ preserveScroll: false });
+				this.statusTimer = window.setInterval(() => this.loadStatus(), 2000);
+				this.peopleTimer = window.setInterval(() => this.loadPeople(), 15000);
+				document.addEventListener('keydown', this.handleKeydown);
+			},
+			beforeUnmount() {
+				window.clearInterval(this.statusTimer);
+				window.clearInterval(this.peopleTimer);
+				document.removeEventListener('keydown', this.handleKeydown);
+				document.body.classList.remove('is-modal-open');
+			},
+		}).mount('#app');
 	</script>
 </body>
+</html>
